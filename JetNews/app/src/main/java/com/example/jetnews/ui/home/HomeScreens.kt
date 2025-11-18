@@ -105,6 +105,7 @@ import com.example.jetnews.model.PostsFeed
 import com.example.jetnews.ui.article.postContentItems
 import com.example.jetnews.ui.article.sharePost
 import com.example.jetnews.ui.components.JetnewsSnackbarHost
+import com.example.jetnews.ui.components.NativeAdComposable
 import com.example.jetnews.ui.modifiers.interceptKey
 import com.example.jetnews.ui.theme.JetnewsTheme
 import com.example.jetnews.ui.utils.BookmarkButton
@@ -461,6 +462,12 @@ private fun PostList(
                     onArticleTapped,
                     favorites,
                     onToggleFavorite,
+                )
+            }
+            // 在推荐文章后插入原生广告
+            item {
+                NativeAdComposable(
+                    modifier = Modifier.padding(vertical = 8.dp),
                 )
             }
         }
