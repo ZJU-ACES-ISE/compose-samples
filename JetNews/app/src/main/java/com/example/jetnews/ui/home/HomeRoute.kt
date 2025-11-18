@@ -16,7 +16,10 @@
 
 package com.example.jetnews.ui.home
 
+import android.app.Activity
+import android.util.Log
 import androidx.activity.compose.BackHandler
+import com.example.jetnews.ui.home.HomeViewModel
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -24,11 +27,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.jetnews.ads.InterstitialAdManager
 import com.example.jetnews.ui.article.ArticleScreen
 import com.example.jetnews.ui.home.HomeScreenType.ArticleDetails
 import com.example.jetnews.ui.home.HomeScreenType.Feed
 import com.example.jetnews.ui.home.HomeScreenType.FeedWithArticleDetails
+
+/**
+ * 显示广告并选择文章（辅助函数）
+ */
+private fun showAdAndSelectArticle(
+    adManager: InterstitialAdManager,
+    activity: Activity,
+    postId: String,
+    homeViewModel: HomeViewModel,
+) {
+    val TAG = "AdMob:HomeRoute"
+    Log.d(TAG, "[LIFECYCLE] showAdAndSelectArticle() called")
+    
+    // 注意：每个插页式广告只能显示一次，显示后会自动清空引用
+    val adShown = adManager.showAd(activity) {
+        // 广告关闭后的回调：预加载下一个广告
+        Log.d(TAG, "[LIFECYCLE] Ad dismissed, preloading next ad")
+        adManager.loadAd(activity)
+    }
+    
+    if (adShown) {
+        // 广告已显示，继续正常流程
+        Log.i(TAG, "[LIFECYCLE] Ad shown successfully, selecting article")
+        Log.d(TAG, "[IMPORTANT] Next ad will be preloaded after current ad is dismissed")
+        homeViewModel.selectArticle(postId)
+    } else {
+        // 广告显示失败，继续正常流程
+        Log.w(TAG, "[LIFECYCLE] Ad show() returned false, proceeding with article selection")
+        homeViewModel.selectArticle(postId)
+    }
+}
 
 /**
  * Displays the Home route.
@@ -50,11 +86,52 @@ fun HomeRoute(
     // UiState of the HomeScreen
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
+    val activity = context as? Activity
+
     HomeRoute(
         uiState = uiState,
         isExpandedScreen = isExpandedScreen,
         onToggleFavorite = { homeViewModel.toggleFavourite(it) },
-        onSelectPost = { homeViewModel.selectArticle(it) },
+        onSelectPost = { postId ->
+            // 尝试显示插页式广告，如果广告未准备好则等待加载完成
+            val TAG = "AdMob:HomeRoute"
+            // Logcat 搜索关键字: AdMob:HomeRoute
+            
+            Log.d(TAG, "[LIFECYCLE] onSelectPost() called - Post ID: $postId")
+            
+            if (activity == null) {
+                Log.w(TAG, "[LIFECYCLE] Activity unavailable, proceeding without ad")
+                homeViewModel.selectArticle(postId)
+            } else {
+                val adManager = InterstitialAdManager.getInstance()
+                val isReady = adManager.isAdReady()
+                Log.d(TAG, "[LIFECYCLE] Ad ready status: $isReady, Loading: ${adManager.isAdLoading()}")
+                
+                if (isReady) {
+                    // 广告已准备好，立即显示
+                    Log.d(TAG, "[LIFECYCLE] Ad ready, showing immediately")
+                    showAdAndSelectArticle(adManager, activity, postId, homeViewModel)
+                } else {
+                    // 广告未准备好，等待加载完成（最多等待3秒）
+                    Log.d(TAG, "[LIFECYCLE] Ad not ready, waiting for load completion (max 3s)")
+                    adManager.waitForAdReady(
+                        activity = activity,
+                        maxWaitTimeMs = 3000,
+                        onReady = {
+                            // 广告加载完成，显示广告
+                            Log.i(TAG, "[LIFECYCLE] Ad loaded, showing now")
+                            showAdAndSelectArticle(adManager, activity, postId, homeViewModel)
+                        },
+                        onTimeout = {
+                            // 超时，继续正常流程
+                            Log.w(TAG, "[LIFECYCLE] Ad load timeout, proceeding without ad")
+                            homeViewModel.selectArticle(postId)
+                        },
+                    )
+                }
+            }
+        },
         onRefreshPosts = { homeViewModel.refreshPosts() },
         onErrorDismiss = { homeViewModel.errorShown(it) },
         onInteractWithFeed = { homeViewModel.interactedWithFeed() },

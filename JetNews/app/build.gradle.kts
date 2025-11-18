@@ -26,7 +26,7 @@ android {
     namespace = "com.example.jetnews"
 
     defaultConfig {
-        applicationId = "com.example.jetnews"
+        applicationId = "com.example.jetnews.interstitial"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
@@ -115,6 +115,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.window)
+
+    // Google AdMob and UMP dependencies
+    implementation(libs.google.ads)
+    implementation(libs.google.ump)
 
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.core)
