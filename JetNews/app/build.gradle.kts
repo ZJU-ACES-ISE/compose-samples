@@ -26,7 +26,7 @@ android {
     namespace = "com.example.jetnews"
 
     defaultConfig {
-        applicationId = "com.example.jetnews"
+        applicationId = "com.example.jetnews.banner"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
@@ -115,6 +115,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.window)
+
+    // Google Mobile Ads SDK
+    implementation("com.google.android.gms:play-services-ads:23.5.0")
+    
+    // User Messaging Platform (UMP) SDK
+    implementation("com.google.android.ump:user-messaging-platform:2.2.0")
 
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.core)

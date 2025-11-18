@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.jetnews.GoogleMobileAdsConsentManager
 import com.example.jetnews.ui.article.ArticleScreen
 import com.example.jetnews.ui.home.HomeScreenType.ArticleDetails
 import com.example.jetnews.ui.home.HomeScreenType.Feed
@@ -39,12 +40,14 @@ import com.example.jetnews.ui.home.HomeScreenType.FeedWithArticleDetails
  * @param isExpandedScreen (state) whether the screen is expanded
  * @param openDrawer (event) request opening the app drawer
  * @param snackbarHostState (state) state for the [Scaffold] component on this screen
+ * @param consentManager Consent manager for AdMob
  */
 @Composable
 fun HomeRoute(
     homeViewModel: HomeViewModel,
     isExpandedScreen: Boolean,
     openDrawer: () -> Unit,
+    consentManager: GoogleMobileAdsConsentManager,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     // UiState of the HomeScreen
@@ -62,6 +65,7 @@ fun HomeRoute(
         onSearchInputChanged = { homeViewModel.onSearchInputChanged(it) },
         openDrawer = openDrawer,
         snackbarHostState = snackbarHostState,
+        consentManager = consentManager,
     )
 }
 
@@ -95,6 +99,7 @@ fun HomeRoute(
     onSearchInputChanged: (String) -> Unit,
     openDrawer: () -> Unit,
     snackbarHostState: SnackbarHostState,
+    consentManager: GoogleMobileAdsConsentManager,
 ) {
     // Construct the lazy list states for the list and the details outside of deciding which one to
     // show. This allows the associated state to survive beyond that decision, and therefore
@@ -126,6 +131,7 @@ fun HomeRoute(
                 articleDetailLazyListStates = articleDetailLazyListStates,
                 snackbarHostState = snackbarHostState,
                 onSearchInputChanged = onSearchInputChanged,
+                consentManager = consentManager,
             )
         }
         HomeScreenType.Feed -> {
@@ -140,6 +146,7 @@ fun HomeRoute(
                 homeListLazyListState = homeListLazyListState,
                 snackbarHostState = snackbarHostState,
                 onSearchInputChanged = onSearchInputChanged,
+                consentManager = consentManager,
             )
         }
         HomeScreenType.ArticleDetails -> {

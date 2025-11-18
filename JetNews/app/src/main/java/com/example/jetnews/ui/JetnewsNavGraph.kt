@@ -24,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
+import com.example.jetnews.GoogleMobileAdsConsentManager
 import com.example.jetnews.JetnewsApplication.Companion.JETNEWS_APP_URI
 import com.example.jetnews.data.AppContainer
 import com.example.jetnews.ui.home.HomeRoute
@@ -41,6 +42,7 @@ fun JetnewsNavGraph(
     navController: NavHostController = rememberNavController(),
     openDrawer: () -> Unit = {},
     startDestination: String = JetnewsDestinations.HOME_ROUTE,
+    consentManager: GoogleMobileAdsConsentManager,
 ) {
     NavHost(
         navController = navController,
@@ -66,6 +68,7 @@ fun JetnewsNavGraph(
                 homeViewModel = homeViewModel,
                 isExpandedScreen = isExpandedScreen,
                 openDrawer = openDrawer,
+                consentManager = consentManager,
             )
         }
         composable(JetnewsDestinations.INTERESTS_ROUTE) {

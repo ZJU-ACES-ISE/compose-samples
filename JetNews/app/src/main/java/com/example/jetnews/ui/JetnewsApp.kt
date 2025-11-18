@@ -28,13 +28,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.jetnews.GoogleMobileAdsConsentManager
 import com.example.jetnews.data.AppContainer
 import com.example.jetnews.ui.components.AppNavRail
 import com.example.jetnews.ui.theme.JetnewsTheme
 import kotlinx.coroutines.launch
 
 @Composable
-fun JetnewsApp(appContainer: AppContainer, widthSizeClass: WindowWidthSizeClass) {
+fun JetnewsApp(
+    appContainer: AppContainer,
+    widthSizeClass: WindowWidthSizeClass,
+    consentManager: GoogleMobileAdsConsentManager,
+) {
     JetnewsTheme {
         val navController = rememberNavController()
         val navigationActions = remember(navController) {
@@ -77,6 +82,7 @@ fun JetnewsApp(appContainer: AppContainer, widthSizeClass: WindowWidthSizeClass)
                     isExpandedScreen = isExpandedScreen,
                     navController = navController,
                     openDrawer = { coroutineScope.launch { sizeAwareDrawerState.open() } },
+                    consentManager = consentManager,
                 )
             }
         }

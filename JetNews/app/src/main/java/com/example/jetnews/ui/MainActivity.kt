@@ -22,6 +22,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import com.example.jetnews.GoogleMobileAdsConsentManager
 import com.example.jetnews.JetnewsApplication
 
 class MainActivity : ComponentActivity() {
@@ -32,9 +33,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val appContainer = (application as JetnewsApplication).container
+        val consentManager = GoogleMobileAdsConsentManager.getInstance(this)
+        
         setContent {
             val widthSizeClass = calculateWindowSizeClass(this).widthSizeClass
-            JetnewsApp(appContainer, widthSizeClass)
+            JetnewsApp(
+                appContainer = appContainer,
+                widthSizeClass = widthSizeClass,
+                consentManager = consentManager
+            )
+        }
+        
+        // Gather consent on app launch (non-blocking)
+        consentManager.gatherConsent(this) { error ->
+            if (error != null) {
+                // Consent gathering failed, handle error if needed
+            }
+            // Consent gathering complete
         }
     }
 }

@@ -97,6 +97,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.jetnews.GoogleMobileAdsConsentManager
 import com.example.jetnews.R
 import com.example.jetnews.data.Result
 import com.example.jetnews.data.posts.impl.BlockingFakePostsRepository
@@ -132,6 +133,7 @@ fun HomeFeedWithArticleDetailsScreen(
     homeListLazyListState: LazyListState,
     articleDetailLazyListStates: Map<String, LazyListState>,
     snackbarHostState: SnackbarHostState,
+    consentManager: com.example.jetnews.GoogleMobileAdsConsentManager,
     modifier: Modifier = Modifier,
     onSearchInputChanged: (String) -> Unit,
 ) {
@@ -150,6 +152,7 @@ fun HomeFeedWithArticleDetailsScreen(
                 favorites = hasPostsUiState.favorites,
                 showExpandedSearch = !showTopAppBar,
                 onArticleTapped = onSelectPost,
+                canRequestAds = consentManager.canRequestAds,
                 onToggleFavorite = onToggleFavorite,
                 contentPadding = contentPadding,
                 modifier = Modifier
@@ -234,6 +237,7 @@ fun HomeFeedScreen(
     openDrawer: () -> Unit,
     homeListLazyListState: LazyListState,
     snackbarHostState: SnackbarHostState,
+    consentManager: com.example.jetnews.GoogleMobileAdsConsentManager,
     modifier: Modifier = Modifier,
     searchInput: String = "",
     onSearchInputChanged: (String) -> Unit,
@@ -258,6 +262,7 @@ fun HomeFeedScreen(
             state = homeListLazyListState,
             searchInput = searchInput,
             onSearchInputChanged = onSearchInputChanged,
+            canRequestAds = consentManager.canRequestAds,
         )
     }
 }
@@ -438,6 +443,7 @@ private fun PostList(
     state: LazyListState = rememberLazyListState(),
     searchInput: String = "",
     onSearchInputChanged: (String) -> Unit,
+    canRequestAds: Boolean = true,
 ) {
     LazyColumn(
         modifier = modifier,
@@ -454,6 +460,14 @@ private fun PostList(
             }
         }
         item { PostListTopSection(postsFeed.highlightedPost, onArticleTapped) }
+        // Banner Ad after top section
+        item {
+            com.example.jetnews.ui.components.BannerAd(
+                adUnitId = "ca-app-pub-3940256099942544/6300978111", // Test Banner Ad Unit ID
+                canRequestAds = canRequestAds,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
         if (postsFeed.recommendedPosts.isNotEmpty()) {
             item {
                 PostListSimpleSection(
@@ -722,6 +736,8 @@ fun PreviewHomeListDrawerScreen() {
     val postsFeed = runBlocking {
         (BlockingFakePostsRepository().getPostsFeed() as Result.Success).data
     }
+    val context = LocalContext.current
+    val consentManager = remember { GoogleMobileAdsConsentManager.getInstance(context) }
     JetnewsTheme {
         HomeFeedScreen(
             uiState = HomeUiState.HasPosts(
@@ -741,6 +757,7 @@ fun PreviewHomeListDrawerScreen() {
             openDrawer = {},
             homeListLazyListState = rememberLazyListState(),
             snackbarHostState = SnackbarHostState(),
+            consentManager = consentManager,
             onSearchInputChanged = {},
         )
     }
@@ -758,6 +775,8 @@ fun PreviewHomeListNavRailScreen() {
     val postsFeed = runBlocking {
         (BlockingFakePostsRepository().getPostsFeed() as Result.Success).data
     }
+    val context = LocalContext.current
+    val consentManager = remember { GoogleMobileAdsConsentManager.getInstance(context) }
     JetnewsTheme {
         HomeFeedScreen(
             uiState = HomeUiState.HasPosts(
@@ -777,6 +796,7 @@ fun PreviewHomeListNavRailScreen() {
             openDrawer = {},
             homeListLazyListState = rememberLazyListState(),
             snackbarHostState = SnackbarHostState(),
+            consentManager = consentManager,
             onSearchInputChanged = {},
         )
     }
@@ -790,6 +810,8 @@ fun PreviewHomeListDetailScreen() {
     val postsFeed = runBlocking {
         (BlockingFakePostsRepository().getPostsFeed() as Result.Success).data
     }
+    val context = LocalContext.current
+    val consentManager = remember { GoogleMobileAdsConsentManager.getInstance(context) }
     JetnewsTheme {
         HomeFeedWithArticleDetailsScreen(
             uiState = HomeUiState.HasPosts(
@@ -816,6 +838,7 @@ fun PreviewHomeListDetailScreen() {
                 }
             },
             snackbarHostState = SnackbarHostState(),
+            consentManager = consentManager,
             onSearchInputChanged = {},
         )
     }
