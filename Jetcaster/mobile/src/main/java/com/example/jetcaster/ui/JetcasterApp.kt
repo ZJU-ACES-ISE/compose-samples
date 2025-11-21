@@ -41,7 +41,11 @@ import com.example.jetcaster.ui.player.PlayerScreen
 
 @Composable
 @OptIn(ExperimentalSharedTransitionApi::class)
-fun JetcasterApp(displayFeatures: List<DisplayFeature>, appState: JetcasterAppState = rememberJetcasterAppState()) {
+fun JetcasterApp(
+    displayFeatures: List<DisplayFeature>,
+    appState: JetcasterAppState = rememberJetcasterAppState(),
+    onShowInterstitialAd: (() -> Unit)? = null
+) {
     val adaptiveInfo = currentWindowAdaptiveInfo()
     if (appState.isOnline) {
         SharedTransitionLayout {
@@ -61,8 +65,10 @@ fun JetcasterApp(displayFeatures: List<DisplayFeature>, appState: JetcasterAppSt
                             MainScreen(
                                 windowSizeClass = adaptiveInfo.windowSizeClass,
                                 navigateToPlayer = { episode ->
+                                    // 导航到播放器（不再显示广告）
                                     appState.navigateToPlayer(episode.uri, backStackEntry)
                                 },
+                                onShowInterstitialAd = onShowInterstitialAd,
                             )
                         }
                     }

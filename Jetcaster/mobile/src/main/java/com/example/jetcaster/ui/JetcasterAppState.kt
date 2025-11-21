@@ -68,6 +68,7 @@ class JetcasterAppState(val navController: NavHostController, private val contex
 
     fun navigateToPlayer(episodeUri: String, from: NavBackStackEntry) {
         // In order to discard duplicated navigation events, we check the Lifecycle
+        // 注意：广告显示应在调用此方法之前完成（在 MainActivity 中处理）
         if (from.lifecycleIsResumed()) {
             val encodedUri = Uri.encode(episodeUri)
             navController.navigate(Screen.Player.createRoute(encodedUri))

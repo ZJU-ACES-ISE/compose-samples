@@ -192,7 +192,12 @@ private fun getExcludedVerticalBounds(posture: Posture, hingePolicy: HingePolicy
 }
 
 @Composable
-fun MainScreen(windowSizeClass: WindowSizeClass, navigateToPlayer: (EpisodeInfo) -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
+fun MainScreen(
+    windowSizeClass: WindowSizeClass,
+    navigateToPlayer: (EpisodeInfo) -> Unit,
+    onShowInterstitialAd: (() -> Unit)? = null,
+    viewModel: HomeViewModel = hiltViewModel()
+) {
     val homeScreenUiState by viewModel.state.collectAsStateWithLifecycle()
     val uiState = homeScreenUiState
     Box {
@@ -200,6 +205,7 @@ fun MainScreen(windowSizeClass: WindowSizeClass, navigateToPlayer: (EpisodeInfo)
             uiState = uiState,
             windowSizeClass = windowSizeClass,
             navigateToPlayer = navigateToPlayer,
+            onShowInterstitialAd = onShowInterstitialAd,
             viewModel = viewModel,
         )
 
@@ -242,6 +248,7 @@ private fun HomeScreenReady(
     uiState: HomeScreenUiState,
     windowSizeClass: WindowSizeClass,
     navigateToPlayer: (EpisodeInfo) -> Unit,
+    onShowInterstitialAd: (() -> Unit)? = null,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val navigator = rememberSupportingPaneScaffoldNavigator<String>(
@@ -276,6 +283,7 @@ private fun HomeScreenReady(
                         }
                     },
                     navigateToPlayer = navigateToPlayer,
+                    onShowInterstitialAd = onShowInterstitialAd,
                     modifier = Modifier.fillMaxSize(),
                 )
             },
@@ -382,6 +390,7 @@ private fun HomeScreen(
     onHomeAction: (HomeAction) -> Unit,
     navigateToPodcastDetails: (PodcastInfo) -> Unit,
     navigateToPlayer: (EpisodeInfo) -> Unit,
+    onShowInterstitialAd: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     // Effect that changes the home category selection when there are no subscribed podcasts
@@ -437,6 +446,7 @@ private fun HomeScreen(
                 },
                 navigateToPodcastDetails = navigateToPodcastDetails,
                 navigateToPlayer = navigateToPlayer,
+                onShowInterstitialAd = onShowInterstitialAd,
             )
 
             if (showHomeCategoryTabs) {
@@ -547,6 +557,7 @@ private fun HomeContent(
     onHomeAction: (HomeAction) -> Unit,
     navigateToPodcastDetails: (PodcastInfo) -> Unit,
     navigateToPlayer: (EpisodeInfo) -> Unit,
+    onShowInterstitialAd: (() -> Unit)? = null,
 ) {
     val pagerState = rememberPagerState { featuredPodcasts.size }
     LaunchedEffect(pagerState, featuredPodcasts) {
@@ -567,6 +578,7 @@ private fun HomeContent(
         onHomeAction = onHomeAction,
         navigateToPodcastDetails = navigateToPodcastDetails,
         navigateToPlayer = navigateToPlayer,
+        onShowInterstitialAd = onShowInterstitialAd,
     )
 }
 
@@ -581,6 +593,7 @@ private fun HomeContentGrid(
     onHomeAction: (HomeAction) -> Unit,
     navigateToPodcastDetails: (PodcastInfo) -> Unit,
     navigateToPlayer: (EpisodeInfo) -> Unit,
+    onShowInterstitialAd: (() -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(362.dp),
@@ -616,7 +629,11 @@ private fun HomeContentGrid(
                     podcastCategoryFilterResult = podcastCategoryFilterResult,
                     navigateToPodcastDetails = navigateToPodcastDetails,
                     navigateToPlayer = navigateToPlayer,
-                    onCategorySelected = { onHomeAction(HomeAction.CategorySelected(it)) },
+                    onCategorySelected = { category ->
+                        // 在点击分类标签时显示插页式广告
+                        onShowInterstitialAd?.invoke()
+                        onHomeAction(HomeAction.CategorySelected(category))
+                    },
                     onTogglePodcastFollowed = {
                         onHomeAction(HomeAction.TogglePodcastFollowed(it))
                     },

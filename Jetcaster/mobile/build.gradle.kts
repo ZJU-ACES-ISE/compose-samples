@@ -31,7 +31,7 @@ android {
     namespace = "com.example.jetcaster"
 
     defaultConfig {
-        applicationId = "com.example.jetcaster"
+        applicationId = "com.example.jetcaster.interstitial"
         minSdk =
             libs.versions.minSdk
                 .get()
@@ -150,6 +150,11 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.glancewidget)
     implementation(projects.core.domainTesting)
+
+    // Google AdMob
+    implementation("com.google.android.gms:play-services-ads:23.5.0")
+    // User Messaging Platform (UMP) for consent management
+    implementation("com.google.android.ump:user-messaging-platform:2.2.0")
 
     coreLibraryDesugaring(libs.core.jdk.desugaring)
 }
