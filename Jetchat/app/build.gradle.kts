@@ -26,7 +26,7 @@ android {
     namespace = "com.example.compose.jetchat"
 
     defaultConfig {
-        applicationId = "com.example.compose.jetchat"
+        applicationId = "com.example.compose.jetchat.native"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
