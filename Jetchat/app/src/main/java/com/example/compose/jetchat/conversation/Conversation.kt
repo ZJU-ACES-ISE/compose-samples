@@ -88,6 +88,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compose.jetchat.FunctionalityNotAvailablePopup
 import com.example.compose.jetchat.R
+import com.example.compose.jetchat.ads.NativeAdViewComposable
 import com.example.compose.jetchat.components.JetchatAppBar
 import com.example.compose.jetchat.data.exampleUiState
 import com.example.compose.jetchat.theme.JetchatTheme
@@ -289,6 +290,14 @@ fun Messages(messages: List<Message>, navigateToProfile: (String) -> Unit, scrol
                 .testTag(ConversationTestTag)
                 .fillMaxSize(),
         ) {
+            // 在列表底部（reverseLayout 的顶部）添加广告
+            // 使用稳定的 key 防止重组时重新创建
+            item(key = "native_ad") {
+                NativeAdViewComposable(
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
+            
             for (index in messages.indices) {
                 val prevAuthor = messages.getOrNull(index - 1)?.author
                 val nextAuthor = messages.getOrNull(index + 1)?.author
