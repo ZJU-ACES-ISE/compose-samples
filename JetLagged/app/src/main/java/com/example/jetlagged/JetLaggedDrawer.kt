@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,19 +44,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-fun HomeScreenDrawer(windowSizeClass: WindowSizeClass) {
+fun HomeScreenDrawer(
+    windowSizeClass: WindowSizeClass,
+    onScreenChanged: ((Screen) -> Unit)? = null,
+) {
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -118,7 +124,10 @@ fun HomeScreenDrawer(windowSizeClass: WindowSizeClass) {
         HomeScreenDrawerContents(
             selectedScreen = screenState,
             onScreenSelected = { screen ->
-                screenState = screen
+                if (screenState != screen) {
+                    screenState = screen
+                    onScreenChanged?.invoke(screen)
+                }
             },
         )
 
@@ -208,22 +217,66 @@ private fun ScreenContents(
                 )
 
             Screen.SleepDetails ->
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                }
+                PlaceholderScreen(
+                    title = "Sleep Details",
+                    description = "Detailed sleep analysis and insights",
+                    onDrawerClicked = onDrawerClicked,
+                )
 
             Screen.Leaderboard ->
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                }
+                PlaceholderScreen(
+                    title = "Leaderboard",
+                    description = "Compare your sleep stats with others",
+                    onDrawerClicked = onDrawerClicked,
+                )
 
             Screen.Settings ->
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                }
+                PlaceholderScreen(
+                    title = "Settings",
+                    description = "Configure your app preferences",
+                    onDrawerClicked = onDrawerClicked,
+                )
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(
+    title: String,
+    description: String,
+    onDrawerClicked: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 16.dp),
+            )
+            Text(
+                text = "Not implemented yet",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
 }
@@ -260,7 +313,7 @@ private fun HomeScreenDrawerContents(selectedScreen: Screen, onScreenSelected: (
 
 private val DrawerWidth = 300.dp
 
-private enum class Screen(val text: String, @DrawableRes val icon: Int) {
+enum class Screen(val text: String, @DrawableRes val icon: Int) {
     Home("Home", R.drawable.ic_home),
     SleepDetails("Sleep", R.drawable.ic_bedtime),
     Leaderboard("Leaderboard", R.drawable.ic_leaderboard),

@@ -27,7 +27,7 @@ android {
     namespace = "com.example.jetlagged"
 
     defaultConfig {
-        applicationId = "com.example.jetlagged"
+        applicationId = "com.example.jetlagged.interstitial"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
@@ -138,4 +138,7 @@ dependencies {
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    // Google AdMob dependencies
+    implementation(libs.play.services.ads)
 }

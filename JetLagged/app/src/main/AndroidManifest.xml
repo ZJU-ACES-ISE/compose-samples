@@ -27,6 +27,12 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.JetLagged">
 
+        <!-- TODO: 替换为您的 AdMob App ID。可在 AdMob 控制台中找到：https://apps.admob.com -->
+        <!-- 示例 App ID（仅用于测试）：ca-app-pub-3940256099942544~3347511713 -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
+
         <profileable android:shell="true" tools:targetApi="q" />
 
         <activity
