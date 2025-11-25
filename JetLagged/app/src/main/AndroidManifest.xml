@@ -19,6 +19,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".MyApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -27,19 +28,32 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.JetLagged">
 
+        <!-- AdMob App ID -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
+
         <profileable android:shell="true" tools:targetApi="q" />
 
+        <!-- SplashActivity 作为启动 Activity -->
         <activity
-            android:name=".MainActivity"
+            android:name=".SplashActivity"
             android:theme="@style/Theme.JetLagged"
             android:exported="true"
-            android:configChanges="screenSize|smallestScreenSize|orientation|screenLayout|uiMode"
-            android:windowSoftInputMode="adjustResize">
+            android:configChanges="screenSize|smallestScreenSize|orientation|screenLayout|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- MainActivity -->
+        <activity
+            android:name=".MainActivity"
+            android:theme="@style/Theme.JetLagged"
+            android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|orientation|screenLayout|uiMode"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

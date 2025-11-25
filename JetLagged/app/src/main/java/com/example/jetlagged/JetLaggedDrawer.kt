@@ -220,10 +220,10 @@ private fun ScreenContents(
                 }
 
             Screen.Settings ->
-                Surface(
+                SettingsScreen(
                     modifier = Modifier.fillMaxSize(),
-                ) {
-                }
+                    onDrawerClicked = onDrawerClicked,
+                )
         }
     }
 }

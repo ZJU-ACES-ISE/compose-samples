@@ -27,12 +27,13 @@ android {
     namespace = "com.example.jetlagged"
 
     defaultConfig {
-        applicationId = "com.example.jetlagged"
+        applicationId = "com.example.jetlagged.openad"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled = true
     }
 
     signingConfigs {
@@ -83,8 +84,8 @@ android {
     }
     buildFeatures {
         compose = true
-        // Disable unused AGP features
-        buildConfig = false
+        // Enable buildConfig for AdMob debugging
+        buildConfig = true
         aidl = false
         renderScript = false
         resValues = false
@@ -126,6 +127,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.coil.kt.compose)
+
+    // AdMob dependencies
+    implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
+    implementation(libs.androidx.lifecycle.process)
 
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.core)
