@@ -27,7 +27,7 @@ android {
     namespace = "com.example.jetlagged"
 
     defaultConfig {
-        applicationId = "com.example.jetlagged"
+        applicationId = "com.example.jetlagged.banner"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
@@ -138,4 +138,9 @@ dependencies {
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    // Google Mobile Ads SDK
+    implementation("com.google.android.gms:play-services-ads:24.4.0")
+    // User Messaging Platform for consent management
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 }
