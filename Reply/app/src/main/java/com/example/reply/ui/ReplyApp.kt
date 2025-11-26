@@ -56,6 +56,9 @@ fun ReplyApp(
     closeDetailScreen: () -> Unit = {},
     navigateToDetail: (Long, ReplyContentType) -> Unit = { _, _ -> },
     toggleSelectedEmail: (Long) -> Unit = { },
+    onNavigateToTopLevelDestination: ((com.example.reply.ui.navigation.ReplyTopLevelDestination) -> Unit)? = null,
+    checkAdReady: (() -> Boolean)? = null,
+    showAdAndNavigate: ((com.example.reply.ui.navigation.ReplyTopLevelDestination, () -> Unit) -> Unit)? = null,
 ) {
     /**
      * We are using display's folding features to map the device postures a fold is in.
@@ -92,10 +95,26 @@ fun ReplyApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
+    // 创建导航包装函数：在底部导航栏切换时显示插页广告
+    val navigateToTopLevelDestinationWrapper: (com.example.reply.ui.navigation.ReplyTopLevelDestination) -> Unit = 
+        if (onNavigateToTopLevelDestination != null) {
+            // 使用外部传入的包装函数（已经在 MainActivity 中处理了广告逻辑）
+            onNavigateToTopLevelDestination
+        } else if (checkAdReady != null && showAdAndNavigate != null) {
+            // 在 ReplyApp 内部创建包装函数
+            { destination ->
+                val navigateAction = { navigationActions.navigateTo(destination) }
+                showAdAndNavigate(destination, navigateAction)
+            }
+        } else {
+            // 使用默认的导航函数
+            navigationActions::navigateTo
+        }
+
     Surface {
         ReplyNavigationWrapper(
             currentDestination = currentDestination,
-            navigateToTopLevelDestination = navigationActions::navigateTo,
+            navigateToTopLevelDestination = navigateToTopLevelDestinationWrapper,
         ) {
             ReplyNavHost(
                 navController = navController,

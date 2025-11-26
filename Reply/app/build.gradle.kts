@@ -27,7 +27,7 @@ android {
     namespace = "com.example.reply"
 
     defaultConfig {
-        applicationId = "com.example.reply"
+        applicationId = "com.example.reply.interstitial"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
@@ -134,4 +134,9 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    // Google AdMob dependencies
+    // TODO: 替换为您的实际版本号，建议使用最新稳定版本
+    // 当前使用版本：play-services-ads 24.4.0
+    implementation("com.google.android.gms:play-services-ads:24.4.0")
 }

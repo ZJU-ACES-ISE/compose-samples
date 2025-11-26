@@ -17,6 +17,7 @@
 package com.example.reply.ui
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.reply.InterstitialAdManager
 import com.example.reply.data.local.LocalEmailsDataProvider
 import com.example.reply.ui.theme.ContrastAwareReplyTheme
 import com.google.accompanist.adaptive.calculateDisplayFeatures
@@ -37,11 +39,24 @@ import com.google.accompanist.adaptive.calculateDisplayFeatures
 class MainActivity : ComponentActivity() {
 
     private val viewModel: ReplyHomeViewModel by viewModels()
+    private val interstitialAdManager = InterstitialAdManager.getInstance()
+    private var pendingNavigationAction: (() -> Unit)? = null
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        // 加载插页式广告（在应用启动时预加载）
+        loadInterstitialAd()
+
+        // 设置广告关闭回调，执行待处理的导航操作
+        interstitialAdManager.setOnAdDismissedCallback {
+            pendingNavigationAction?.invoke()
+            pendingNavigationAction = null
+            // 广告关闭后，预加载下一个广告
+            loadInterstitialAd()
+        }
 
         setContent {
             ContrastAwareReplyTheme {
@@ -62,9 +77,41 @@ class MainActivity : ComponentActivity() {
                     toggleSelectedEmail = { emailId ->
                         viewModel.toggleSelectedEmail(emailId)
                     },
+                    checkAdReady = {
+                        interstitialAdManager.isAdReady()
+                    },
+                    showAdAndNavigate = { destination, navigateAction ->
+                        // 如果广告已准备好，先显示广告，广告关闭后再执行导航
+                        if (interstitialAdManager.isAdReady()) {
+                            Log.d("MainActivity", "Ad ready, showing ad before navigation to ${destination.route}")
+                            pendingNavigationAction = navigateAction
+                            interstitialAdManager.showAd(this@MainActivity)
+                        } else {
+                            // 广告未准备好，立即执行导航
+                            Log.d("MainActivity", "Ad not ready, navigating immediately to ${destination.route}")
+                            navigateAction()
+                            // 预加载下一个广告
+                            loadInterstitialAd()
+                        }
+                    },
                 )
             }
         }
+    }
+
+    /**
+     * 加载插页式广告
+     * 在应用启动时调用，预加载广告以便后续显示
+     */
+    private fun loadInterstitialAd() {
+        Log.d("MainActivity", "Loading interstitial ad...")
+        interstitialAdManager.loadAd(this)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // 清理广告引用（可选，InterstitialAdManager 会在广告关闭时自动清理）
+        interstitialAdManager.clearAd()
     }
 }
 
