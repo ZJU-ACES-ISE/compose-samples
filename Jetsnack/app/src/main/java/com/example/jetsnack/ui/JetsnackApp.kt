@@ -36,13 +36,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import com.example.jetsnack.ads.InterstitialAdManager
 import com.example.jetsnack.ui.components.JetsnackScaffold
 import com.example.jetsnack.ui.components.JetsnackSnackbar
 import com.example.jetsnack.ui.components.rememberJetsnackScaffoldState
@@ -92,6 +95,16 @@ fun JetsnackApp() {
                         val arguments = requireNotNull(backStackEntry.arguments)
                         val snackId = arguments.getLong(MainDestinations.SNACK_ID_KEY)
                         val origin = arguments.getString(MainDestinations.ORIGIN)
+                        val context = LocalContext.current
+                        val activity = context as? androidx.activity.ComponentActivity
+                        
+                        // 当进入详情页时，预加载下一个插页式广告
+                        LaunchedEffect(snackId) {
+                            activity?.let {
+                                InterstitialAdManager.getInstance().preloadNextAd(it)
+                            }
+                        }
+                        
                         SnackDetail(
                             snackId,
                             origin = origin ?: "",
@@ -110,6 +123,8 @@ fun MainContainer(modifier: Modifier = Modifier, onSnackSelected: (Long, String,
     val nestedNavController = rememberJetsnackNavController()
     val navBackStackEntry by nestedNavController.navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val context = LocalContext.current
+    val activity = context as? androidx.activity.ComponentActivity
     val sharedTransitionScope = LocalSharedTransitionScope.current
         ?: throw IllegalStateException("No SharedElementScope found")
     val animatedVisibilityScope = LocalNavAnimatedVisibilityScope.current
@@ -121,7 +136,9 @@ fun MainContainer(modifier: Modifier = Modifier, onSnackSelected: (Long, String,
                     JetsnackBottomBar(
                         tabs = HomeSections.entries.toTypedArray(),
                         currentRoute = currentRoute ?: HomeSections.FEED.route,
-                        navigateToRoute = nestedNavController::navigateToBottomBarRoute,
+                        navigateToRoute = { route ->
+                            nestedNavController.navigateToBottomBarRoute(route, activity)
+                        },
                         modifier = Modifier
                             .renderInSharedTransitionScopeOverlay(
                                 zIndexInOverlay = 1f,
