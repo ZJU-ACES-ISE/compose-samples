@@ -28,9 +28,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -43,6 +51,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import com.example.jetsnack.ads.BannerAd
 import com.example.jetsnack.ui.components.JetsnackScaffold
 import com.example.jetsnack.ui.components.JetsnackSnackbar
 import com.example.jetsnack.ui.components.rememberJetsnackScaffoldState
@@ -56,6 +65,7 @@ import com.example.jetsnack.ui.snackdetail.SnackDetail
 import com.example.jetsnack.ui.snackdetail.nonSpatialExpressiveSpring
 import com.example.jetsnack.ui.snackdetail.spatialExpressiveSpring
 import com.example.jetsnack.ui.theme.JetsnackTheme
+import androidx.compose.ui.graphics.Color
 
 @Preview
 @Composable
@@ -116,30 +126,50 @@ fun MainContainer(modifier: Modifier = Modifier, onSnackSelected: (Long, String,
         ?: throw IllegalStateException("No SharedElementScope found")
     JetsnackScaffold(
         bottomBar = {
-            with(animatedVisibilityScope) {
-                with(sharedTransitionScope) {
-                    JetsnackBottomBar(
-                        tabs = HomeSections.entries.toTypedArray(),
-                        currentRoute = currentRoute ?: HomeSections.FEED.route,
-                        navigateToRoute = nestedNavController::navigateToBottomBarRoute,
-                        modifier = Modifier
-                            .renderInSharedTransitionScopeOverlay(
-                                zIndexInOverlay = 1f,
-                            )
-                            .animateEnterExit(
-                                enter = fadeIn(nonSpatialExpressiveSpring()) + slideInVertically(
-                                    spatialExpressiveSpring(),
-                                ) {
-                                    it
-                                },
-                                exit = fadeOut(nonSpatialExpressiveSpring()) + slideOutVertically(
-                                    spatialExpressiveSpring(),
-                                ) {
-                                    it
-                                },
-                            ),
-                    )
+            Column(
+                modifier = Modifier
+                    .background(JetsnackTheme.colors.iconPrimary)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+            ) {
+                // 底部导航栏
+                with(animatedVisibilityScope) {
+                    with(sharedTransitionScope) {
+                        JetsnackBottomBar(
+                            tabs = HomeSections.entries.toTypedArray(),
+                            currentRoute = currentRoute ?: HomeSections.FEED.route,
+                            navigateToRoute = nestedNavController::navigateToBottomBarRoute,
+                            modifier = Modifier
+                                .renderInSharedTransitionScopeOverlay(
+                                    zIndexInOverlay = 1f,
+                                )
+                                .animateEnterExit(
+                                    enter = fadeIn(nonSpatialExpressiveSpring()) + slideInVertically(
+                                        spatialExpressiveSpring(),
+                                    ) {
+                                        it
+                                    },
+                                    exit = fadeOut(nonSpatialExpressiveSpring()) + slideOutVertically(
+                                        spatialExpressiveSpring(),
+                                    ) {
+                                        it
+                                    },
+                                ),
+                        )
+                    }
                 }
+                
+                // Banner 广告（放在底部导航栏下方）
+                BannerAd(
+                    adUnitId = "ca-app-pub-3940256099942544/6300978111", // 示例 Banner 广告位 ID
+                    modifier = Modifier.fillMaxWidth(),
+                    onAdLoaded = {
+                        // 广告加载成功回调（可选）
+                    },
+                    onAdFailedToLoad = { error ->
+                        // 广告加载失败回调（可选）
+                        // 可以在这里记录错误或显示替代内容
+                    }
+                )
             }
         },
         modifier = modifier,
@@ -152,15 +182,18 @@ fun MainContainer(modifier: Modifier = Modifier, onSnackSelected: (Long, String,
         },
         snackBarHostState = jetsnackScaffoldState.snackBarHostState,
     ) { padding ->
+        // 主要内容区域
         NavHost(
             navController = nestedNavController.navController,
             startDestination = HomeSections.FEED.route,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
         ) {
             addHomeGraph(
                 onSnackSelected = onSnackSelected,
-                modifier = Modifier
-                    .padding(padding)
-                    .consumeWindowInsets(padding),
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }

@@ -25,6 +25,10 @@
         android:theme="@style/Theme.Jetsnack"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="33">
+        <!-- AdMob App ID - 请替换为您的实际 App ID -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
         <receiver
             android:name=".widget.RecentOrdersWidgetReceiver"
             android:label="@string/snack_order_widget_name"
