@@ -19,6 +19,7 @@ package com.example.jetsnack.ui
 import android.appwidget.AppWidgetManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,10 +27,16 @@ import androidx.annotation.RequiresApi
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
 import com.example.jetsnack.widget.RecentOrdersWidgetReceiver
+import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    companion object {
+        private const val TAG = "OpenAdLifecycle"
+    }
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -52,6 +59,20 @@ class MainActivity : ComponentActivity() {
         providerInfo?.generatedPreviewCategories.takeIf { it == 0 }?.let {
             // Set previews if this provider if unset
             GlanceAppWidgetManager(this).setWidgetPreviews(receiver)
+        }
+    }
+
+    /**
+     * Open Ad Inspector for debugging ads.
+     */
+    fun openAdInspector() {
+        Log.d(TAG, "Opening Ad Inspector")
+        MobileAds.openAdInspector(this) { adInspectorError ->
+            if (adInspectorError != null) {
+                Log.e(TAG, "Ad Inspector error: ${adInspectorError.message}")
+            } else {
+                Log.d(TAG, "Ad Inspector closed")
+            }
         }
     }
 }
