@@ -455,6 +455,12 @@ private fun PostList(
             }
         }
         item { PostListTopSection(postsFeed.highlightedPost, onArticleTapped) }
+        // 在顶部文章后插入原生广告
+        item {
+            NativeAdComposable(
+                modifier = Modifier.padding(vertical = 8.dp),
+            )
+        }
         if (postsFeed.recommendedPosts.isNotEmpty()) {
             item {
                 PostListSimpleSection(
@@ -462,12 +468,6 @@ private fun PostList(
                     onArticleTapped,
                     favorites,
                     onToggleFavorite,
-                )
-            }
-            // 在推荐文章后插入原生广告
-            item {
-                NativeAdComposable(
-                    modifier = Modifier.padding(vertical = 8.dp),
                 )
             }
         }
