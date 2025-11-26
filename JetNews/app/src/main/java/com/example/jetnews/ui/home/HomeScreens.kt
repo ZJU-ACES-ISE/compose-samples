@@ -145,6 +145,7 @@ fun HomeFeedWithArticleDetailsScreen(
         openDrawer = openDrawer,
         snackbarHostState = snackbarHostState,
         modifier = modifier,
+        canRequestAds = consentManager.canRequestAds,
     ) { hasPostsUiState, contentPadding, contentModifier ->
         Row(contentModifier) {
             PostList(
@@ -250,6 +251,7 @@ fun HomeFeedScreen(
         openDrawer = openDrawer,
         snackbarHostState = snackbarHostState,
         modifier = modifier,
+        canRequestAds = consentManager.canRequestAds,
     ) { hasPostsUiState, contentPadding, contentModifier ->
         PostList(
             postsFeed = hasPostsUiState.postsFeed,
@@ -286,6 +288,7 @@ private fun HomeScreenWithList(
     openDrawer: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    canRequestAds: Boolean = true,
     hasPostsContent: @Composable (
         uiState: HomeUiState.HasPosts,
         contentPadding: PaddingValues,
@@ -303,6 +306,15 @@ private fun HomeScreenWithList(
                     topAppBarState = topAppBarState,
                 )
             }
+        },
+        bottomBar = {
+            com.example.jetnews.ui.components.BannerAd(
+                adUnitId = "ca-app-pub-3940256099942544/6300978111", // Test Banner Ad Unit ID
+                canRequestAds = canRequestAds,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+            )
         },
         modifier = modifier,
     ) { innerPadding ->
@@ -460,14 +472,6 @@ private fun PostList(
             }
         }
         item { PostListTopSection(postsFeed.highlightedPost, onArticleTapped) }
-        // Banner Ad after top section
-        item {
-            com.example.jetnews.ui.components.BannerAd(
-                adUnitId = "ca-app-pub-3940256099942544/6300978111", // Test Banner Ad Unit ID
-                canRequestAds = canRequestAds,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-        }
         if (postsFeed.recommendedPosts.isNotEmpty()) {
             item {
                 PostListSimpleSection(
