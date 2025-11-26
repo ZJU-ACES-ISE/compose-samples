@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
         // TODO: 将 testDeviceId 替换为您的实际测试设备 ID
         // 注意：在生产环境中应设置为 false
         val isDebugMode = true // 用于测试，生产环境应设置为 false
+        val skipConsent = true // 设置为 true 以绕过用户同意请求（仅在调试模式下有效）
         val testDeviceId: String? = if (isDebugMode) {
             // 在调试模式下，可以从 logcat 获取测试设备 ID
             // 运行应用后查看 logcat，搜索 "Use RequestConfiguration.Builder().setTestDeviceIds"
@@ -69,11 +70,12 @@ class MainActivity : ComponentActivity() {
             null
         }
 
-        Log.d(TAG, "[CONFIG] Starting consent flow - Debug mode: $isDebugMode")
+        Log.d(TAG, "[CONFIG] Starting consent flow - Debug mode: $isDebugMode, Skip consent: $skipConsent")
         consentManager.gatherConsent(
             activity = this,
             isDebugMode = isDebugMode,
             testDeviceId = testDeviceId,
+            skipConsent = skipConsent,
         ) {
             // 同意流程完成后，检查是否可以加载广告
             Log.d(TAG, "[LIFECYCLE] Consent flow completed")

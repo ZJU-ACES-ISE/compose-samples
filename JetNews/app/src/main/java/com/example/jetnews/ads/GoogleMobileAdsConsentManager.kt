@@ -53,16 +53,57 @@ class GoogleMobileAdsConsentManager private constructor() {
      * @param activity 用于显示同意表单的 Activity
      * @param isDebugMode 是否为调试模式（用于测试）
      * @param testDeviceId 测试设备 ID（仅在调试模式下使用）
+     * @param skipConsent 是否跳过同意请求（仅在调试模式下有效，直接绕过同意流程）
      * @param onConsentFormDismissedListener 同意表单关闭时的回调
      */
     fun gatherConsent(
         activity: Activity,
         isDebugMode: Boolean = false,
         testDeviceId: String? = null,
+        skipConsent: Boolean = false,
         onConsentFormDismissedListener: () -> Unit = {},
     ) {
         Log.d(TAG, "[LIFECYCLE] gatherConsent() called")
-        Log.d(TAG, "[CONFIG] Debug mode: $isDebugMode, Test device ID: ${testDeviceId ?: "Not set"}")
+        Log.d(TAG, "[CONFIG] Debug mode: $isDebugMode, Test device ID: ${testDeviceId ?: "Not set"}, Skip consent: $skipConsent")
+        
+        // 如果设置了跳过同意，直接触发回调（仅在调试模式下）
+        if (skipConsent && isDebugMode) {
+            Log.w(TAG, "[CONFIG] Skipping consent flow - bypassing user consent request")
+            consentInformation = UserMessagingPlatform.getConsentInformation(activity)
+            // 在调试模式下，设置同意状态为已同意（通过设置非 EEA 地理区域）
+            val params = ConsentRequestParameters.Builder().apply {
+                val debugSettingsBuilder = ConsentDebugSettings.Builder(activity)
+                // 设置调试地理区域为非 EEA（非欧洲经济区），这样就不需要同意请求
+                debugSettingsBuilder.setDebugGeography(
+                    ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_NOT_EEA,
+                )
+                Log.d(TAG, "[CONFIG] Debug geography set to NOT_EEA to bypass consent")
+                
+                testDeviceId?.let {
+                    debugSettingsBuilder.addTestDeviceHashedId(it)
+                    Log.d(TAG, "[CONFIG] Added test device ID: $it")
+                }
+                
+                val debugSettings = debugSettingsBuilder.build()
+                setConsentDebugSettings(debugSettings)
+            }.build()
+            
+            // 请求一次以更新状态，但不会显示表单
+            consentInformation?.requestConsentInfoUpdate(
+                activity,
+                params,
+                {
+                    Log.i(TAG, "[CONFIG] Consent bypassed - status updated")
+                    onConsentFormDismissedListener()
+                },
+                {
+                    // 即使失败也继续，因为我们要绕过同意
+                    Log.w(TAG, "[CONFIG] Consent bypassed despite error: ${it.message}")
+                    onConsentFormDismissedListener()
+                },
+            )
+            return
+        }
         
         val params = ConsentRequestParameters.Builder().apply {
             if (isDebugMode) {
