@@ -20,7 +20,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.RequestConfiguration
@@ -33,9 +32,7 @@ import kotlinx.coroutines.launch
 /** Splash Activity that inflates splash activity xml. */
 class SplashActivity : AppCompatActivity() {
 
-  private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
   private val isMobileAdsInitializeCalled = AtomicBoolean(false)
-  private val gatherConsentFinished = AtomicBoolean(false)
   private var secondsRemaining: Long = 0L
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,46 +44,12 @@ class SplashActivity : AppCompatActivity() {
     val sdkVersion = MobileAds.getVersion()
     Log.i(LOG_TAG, "[onCreate] Google Mobile Ads SDK Version: $sdkVersion")
 
+    // Bypass consent flow - directly initialize and start main activity
+    Log.i(LOG_TAG, "[onCreate] Bypassing consent flow, initializing SDK immediately")
+    initializeMobileAdsSdk()
+    
     // Create a timer so the SplashActivity will be displayed for a fixed amount of time.
     createTimer()
-
-    googleMobileAdsConsentManager = GoogleMobileAdsConsentManager.getInstance(applicationContext)
-    val canRequestAdsBeforeConsent = googleMobileAdsConsentManager.canRequestAds
-    Log.d(LOG_TAG, "[onCreate] Can request ads (before consent): $canRequestAdsBeforeConsent")
-    
-    Log.i(LOG_TAG, "[onCreate] Starting consent gathering")
-    googleMobileAdsConsentManager.gatherConsent(this) { consentError ->
-      if (consentError != null) {
-        // Consent not obtained in current session.
-        Log.e(LOG_TAG, "[gatherConsent] ✗ Consent gathering failed")
-        Log.e(LOG_TAG, "[gatherConsent] Error Code: ${consentError.errorCode}")
-        Log.e(LOG_TAG, "[gatherConsent] Error Message: ${consentError.message}")
-      } else {
-        Log.i(LOG_TAG, "[gatherConsent] ✓ Consent gathering completed")
-      }
-
-      gatherConsentFinished.set(true)
-      val canRequestAdsAfterConsent = googleMobileAdsConsentManager.canRequestAds
-      Log.d(LOG_TAG, "[gatherConsent] Can request ads (after consent): $canRequestAdsAfterConsent")
-
-      if (canRequestAdsAfterConsent) {
-        Log.i(LOG_TAG, "[gatherConsent] Initializing Mobile Ads SDK")
-        initializeMobileAdsSdk()
-      } else {
-        Log.w(LOG_TAG, "[gatherConsent] Cannot initialize SDK - consent not granted")
-      }
-
-      if (secondsRemaining <= 0) {
-        Log.d(LOG_TAG, "[gatherConsent] Timer finished, starting MainActivity")
-        startMainActivity()
-      }
-    }
-
-    // This sample attempts to load ads using consent obtained in the previous session.
-    if (canRequestAdsBeforeConsent) {
-      Log.i(LOG_TAG, "[onCreate] Consent already granted, initializing SDK immediately")
-      initializeMobileAdsSdk()
-    }
   }
 
   /**
@@ -95,17 +58,14 @@ class SplashActivity : AppCompatActivity() {
    * @param time the number of milliseconds that the timer counts down from
    */
   private fun createTimer() {
-    val counterTextView: TextView = findViewById(R.id.timer)
     val countDownTimer: CountDownTimer =
       object : CountDownTimer(COUNTER_TIME_MILLISECONDS, 1000) {
         override fun onTick(millisUntilFinished: Long) {
           secondsRemaining = TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) + 1
-          counterTextView.text = "App is done loading in: $secondsRemaining"
         }
 
         override fun onFinish() {
           secondsRemaining = 0
-          counterTextView.text = "Done."
           Log.i(LOG_TAG, "[Timer] Countdown finished, attempting to show ad")
 
           (application as MyApplication).showAdIfAvailable(
@@ -113,14 +73,8 @@ class SplashActivity : AppCompatActivity() {
             object : AppOpenAdManager.OnShowAdCompleteListener {
               override fun onShowAdComplete() {
                 Log.d(LOG_TAG, "[Timer] onShowAdComplete callback invoked")
-                // Check if the consent form is currently on screen before moving to the main
-                // activity.
-                if (gatherConsentFinished.get()) {
-                  Log.i(LOG_TAG, "[Timer] Consent finished, starting MainActivity")
-                  startMainActivity()
-                } else {
-                  Log.w(LOG_TAG, "[Timer] Consent not finished yet, waiting...")
-                }
+                Log.i(LOG_TAG, "[Timer] Starting MainActivity")
+                startMainActivity()
               }
             },
           )
