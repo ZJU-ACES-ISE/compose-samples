@@ -16,6 +16,7 @@
 
 package com.example.reply.ui
 
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,7 @@ import com.example.reply.ui.components.EmailDetailAppBar
 import com.example.reply.ui.components.ReplyDockedSearchBar
 import com.example.reply.ui.components.ReplyEmailListItem
 import com.example.reply.ui.components.ReplyEmailThreadItem
+import com.example.reply.ui.ads.NativeAd
 import com.example.reply.ui.utils.ReplyContentType
 import com.example.reply.ui.utils.ReplyNavigationType
 import com.google.accompanist.adaptive.HorizontalTwoPaneStrategy
@@ -187,18 +189,56 @@ fun ReplyEmailList(
                 .padding(top = 80.dp),
             state = emailLazyListState,
         ) {
-            items(items = emails, key = { it.id }) { email ->
-                ReplyEmailListItem(
-                    email = email,
-                    navigateToDetail = { emailId ->
-                        navigateToDetail(emailId, ReplyContentType.SINGLE_PANE)
-                    },
-                    toggleSelection = toggleEmailSelection,
-                    isOpened = openedEmail?.id == email.id,
-                    isSelected = selectedEmailIds.contains(email.id),
-                )
+            // 显示第一项邮件
+            if (emails.isNotEmpty()) {
+                item(key = emails[0].id) {
+                    ReplyEmailListItem(
+                        email = emails[0],
+                        navigateToDetail = { emailId ->
+                            navigateToDetail(emailId, ReplyContentType.SINGLE_PANE)
+                        },
+                        toggleSelection = toggleEmailSelection,
+                        isOpened = openedEmail?.id == emails[0].id,
+                        isSelected = selectedEmailIds.contains(emails[0].id),
+                    )
+                }
+                
+                // 在第一项后面插入原生广告
+                item(key = "native_ad") {
+                    Log.d("ReplyListContent", "准备添加原生广告到列表")
+                    NativeAd(
+                        adUnitId = "ca-app-pub-3940256099942544/2247696110",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
+                
+                // 显示其余邮件
+                items(items = emails.drop(1), key = { it.id }) { email ->
+                    ReplyEmailListItem(
+                        email = email,
+                        navigateToDetail = { emailId ->
+                            navigateToDetail(emailId, ReplyContentType.SINGLE_PANE)
+                        },
+                        toggleSelection = toggleEmailSelection,
+                        isOpened = openedEmail?.id == email.id,
+                        isSelected = selectedEmailIds.contains(email.id),
+                    )
+                }
+            } else {
+                // 如果没有邮件，仍然显示广告
+                item(key = "native_ad_empty") {
+                    NativeAd(
+                        adUnitId = "ca-app-pub-3940256099942544/2247696110",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 8.dp)
+                    )
+                }
             }
-            // Add extra spacing at the bottom if
+            
+            // Add extra spacing at the bottom
             item {
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
             }
